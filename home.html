@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首頁｜伴學筆記</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/pages/home.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1 id="greeting">首頁</h1>
+      <div id="child-switch" hidden></div>
+    </div>
+    <p id="status" class="muted">載入中…</p>
+    <div id="content" class="stack" hidden>
+      <section class="card notice-card stack" id="notice-card">
+        <h2 class="card-title">📢 重要通知</h2>
+        <div id="notice-list"></div>
+        <details class="past" id="past-notices" hidden>
+          <summary>過去的通知</summary>
+          <div id="past-list"></div>
+        </details>
+      </section>
+
+      <section class="card stack" id="next-lesson-card">
+        <h2 class="card-title">📅 下一堂課</h2>
+        <div id="next-lesson"></div>
+        <a href="schedule.html" class="small">看完整課表 →</a>
+      </section>
+
+      <section class="card stack" id="report-card">
+        <h2 class="card-title">📝 最新課後報告</h2>
+        <div id="latest-report"></div>
+        <a href="reports.html" class="small">看所有課後報告與作業 →</a>
+      </section>
+
+      <section class="card stack" id="plan-card" hidden>
+        <h2 class="card-title">🗓️ 讀書計畫</h2>
+        <div id="plan-info"></div>
+      </section>
+
+      <section class="card stack" id="bill-card" hidden>
+        <h2 class="card-title">💰 帳務</h2>
+        <p class="muted small">每月最後一天結帳。</p>
+        <ul id="bill-list" class="record-list"></ul>
+      </section>
+
+      <section class="card stack" id="essay-card" hidden>
+        <h2 class="card-title">✍️ 作文批改</h2>
+        <ul id="essay-list" class="record-list"></ul>
+      </section>
+      <details class="card help" id="install-help">
+        <summary>📱 把網站加到手機主畫面，像 App 一樣使用</summary>
+        <ul>
+          <li><strong>iPhone</strong>：用 Safari 打開本網站 → 點下方「分享」按鈕 → 選「加入主畫面」。</li>
+          <li><strong>Android</strong>：用 Chrome 打開本網站 → 點右上角「⋮」→ 選「安裝應用程式」或「加到主畫面」。</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

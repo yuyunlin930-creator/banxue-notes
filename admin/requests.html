@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>審核｜伴學筆記</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/pages/admin/requests.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1>審核申請</h1>
+    </div>
+    <div class="tabs" role="group" aria-label="篩選申請">
+      <button type="button" class="btn small" data-tab="pending_teacher">待我審核</button>
+      <button type="button" class="btn small" data-tab="pending_parent">待家長同意</button>
+      <button type="button" class="btn small" data-tab="done">已處理</button>
+    </div>
+    <p id="status" class="muted">載入中…</p>
+    <div id="list"></div>
+  </main>
+</body>
+</html>

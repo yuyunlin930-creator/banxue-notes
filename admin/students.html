@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>學生｜伴學筆記</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/pages/admin/students.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1>學生</h1>
+      <button type="button" id="add-btn" class="btn primary">＋ 新增學生</button>
+    </div>
+    <p id="status" class="muted">載入中…</p>
+    <div id="list" class="grid"></div>
+  </main>
+
+  <!-- 新增 / 編輯學生 -->
+  <dialog id="student-dialog">
+    <form id="student-form" class="stack" novalidate>
+      <h2 id="student-dialog-title">新增學生</h2>
+      <label>姓名
+        <input type="text" id="f-name" maxlength="30" required>
+      </label>
+      <label>年級
+        <input type="text" id="f-grade" maxlength="10" placeholder="例：國二">
+      </label>
+      <fieldset class="subjects">
+        <legend>科目與每堂學費（元）</legend>
+        <div id="subject-rows" class="stack"></div>
+        <button type="button" id="add-subject" class="btn small">＋ 新增科目</button>
+        <p class="muted small">只買進度規劃或作文批改、沒有上課的學生，可以不填科目。</p>
+      </fieldset>
+      <fieldset class="subjects">
+        <legend>進度規劃服務</legend>
+        <label class="check">
+          <input type="checkbox" id="p-active"> 有購買進度規劃服務
+        </label>
+        <div id="plan-fields" class="stack" hidden>
+          <label>類型
+            <select id="p-type"></select>
+          </label>
+          <p id="p-fee" class="muted small"></p>
+          <div class="row">
+            <label>開始日
+              <input type="date" id="p-start">
+            </label>
+            <label>結束日（可空白）
+              <input type="date" id="p-end">
+            </label>
+          </div>
+          <label>Google 日曆 ID 或網址（可之後再填）
+            <input type="text" id="p-calendar" placeholder="例：xxxx@group.calendar.google.com">
+          </label>
+          <details class="help">
+            <summary>怎麼找日曆 ID？</summary>
+            <ol>
+              <li>在電腦版 Google 日曆，左側「我的日曆」找到這位學生的日曆，按「⋮」→「設定和共用」。</li>
+              <li>在「與特定使用者或群組共用」加入學生和家長的 Google 帳號。</li>
+              <li>往下捲到「整合日曆」，複製「日曆 ID」貼到這裡。</li>
+            </ol>
+          </details>
+        </div>
+      </fieldset>
+      <label>家長帳號
+        <select id="f-parent" required></select>
+      </label>
+      <label>學生帳號
+        <select id="f-student"></select>
+      </label>
+      <p class="muted small">帳號要先到「帳號」頁建立，才會出現在選單裡。學生沒有帳號也可以，家長一樣看得到資料。</p>
+      <p id="student-form-error" class="notice error" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>取消</button>
+        <button type="submit" id="student-save" class="btn primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 作文精改紀錄（家長與學生看得到，月底計入帳務） -->
+  <dialog id="essays-dialog">
+    <div class="stack">
+      <h2 id="essays-title">作文批改</h2>
+      <p id="essays-fee-note" class="muted small"></p>
+      <form id="essay-form" class="card stack" novalidate>
+        <div class="row">
+          <label>批改日期
+            <input type="date" id="e-date" required>
+          </label>
+          <label>題目
+            <input type="text" id="e-title" maxlength="50" required>
+          </label>
+        </div>
+        <label>給家長的評語（可空白）
+          <textarea id="e-note" rows="2" maxlength="500"></textarea>
+        </label>
+        <p id="essay-form-error" class="notice error" hidden></p>
+        <button type="submit" id="essay-save" class="btn primary">新增批改紀錄</button>
+      </form>
+      <ul id="essay-list" class="record-list"></ul>
+      <div class="actions">
+        <button type="button" class="btn" data-close>關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 學習紀錄（老師私人筆記，家長與學生看不到） -->
+  <dialog id="records-dialog">
+    <div class="stack">
+      <h2 id="records-title">學習紀錄</h2>
+      <p class="muted small">🔒 這裡是老師的私人筆記，家長與學生都看不到。要給家長看的內容請寫在課後報告。</p>
+      <form id="record-form" class="card stack" novalidate>
+        <div class="row">
+          <label>日期
+            <input type="date" id="r-date" required>
+          </label>
+          <label>科目
+            <select id="r-subject"></select>
+          </label>
+        </div>
+        <label>分數（可空白）
+          <input type="number" id="r-score" min="0" max="1000" step="0.5" inputmode="decimal">
+        </label>
+        <label>觀察筆記
+          <textarea id="r-note" rows="3" maxlength="1000" placeholder="例：二元一次方程式移項常出錯，下次多練習"></textarea>
+        </label>
+        <p id="record-form-error" class="notice error" hidden></p>
+        <button type="submit" id="record-save" class="btn primary">新增紀錄</button>
+      </form>
+      <ul id="record-list" class="record-list"></ul>
+      <div class="actions">
+        <button type="button" class="btn" data-close>關閉</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

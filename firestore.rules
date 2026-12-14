@@ -1,0 +1,147 @@
+rules_version = '2';
+
+// 家教課務：Firestore 安全規則
+// 原則：沒有列出的一律拒絕；沒有 users 文件或角色不正確的帳號，什麼都讀不到。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- 共用函式 ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isTeacher() { return hasProfile() && myRole() == 'teacher'; }
+    function isParent()  { return hasProfile() && myRole() == 'parent'; }
+    function isStudent() { return hasProfile() && myRole() == 'student'; }
+    function isMemberRole() { return isTeacher() || isParent() || isStudent(); }
+
+    // 這筆資料屬於「我家」：我是它的家長，或我就是那位學生
+    function isFamilyOf(data) {
+      return (isParent() && data.parentUid == request.auth.uid)
+          || (isStudent() && data.studentUid == request.auth.uid);
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow write: if isTeacher();
+    }
+
+    // ---------- students ----------
+    match /students/{id} {
+      allow read: if isTeacher() || isFamilyOf(resource.data);
+      allow write: if isTeacher();
+    }
+
+    // ---------- lessons ----------
+    match /lessons/{id} {
+      allow read: if isTeacher() || isFamilyOf(resource.data);
+      allow create, delete: if isTeacher();
+      // 家長只能改「已閱讀」與「回饋」兩個欄位
+      allow update: if isTeacher()
+        || (isParent()
+            && resource.data.parentUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['parentRead', 'parentFeedback'])
+            && request.resource.data.parentRead is bool
+            && request.resource.data.get('parentFeedback', '') is string
+            && request.resource.data.get('parentFeedback', '').size() <= 1000);
+    }
+
+    // ---------- requests（請假） ----------
+    match /requests/{id} {
+      allow read: if isTeacher() || isFamilyOf(resource.data);
+      allow create: if (isParent() || isStudent()) && validNewRequest();
+      allow update: if isTeacher() || validFamilyUpdate();
+      allow delete: if isTeacher();
+
+      function validNewRequest() {
+        let d = request.resource.data;
+        let s = get(/databases/$(database)/documents/students/$(d.studentId)).data;
+        return d.keys().hasOnly(['type', 'studentId', 'parentUid', 'studentUid',
+                                 'lessonId', 'reason', 'createdBy',
+                                 'status', 'createdAt'])
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time                       // 必須用 serverTimestamp()
+          && d.parentUid == s.parentUid                         // 與 students 文件一致
+          && d.studentUid == s.studentUid
+          && d.reason is string && d.reason.size() <= 500
+          // 學生送出 → 待家長同意；家長送出 → 直接待老師審核
+          && ((isStudent() && s.studentUid == request.auth.uid && d.status == 'pending_parent')
+              || (isParent() && s.parentUid == request.auth.uid && d.status == 'pending_teacher'))
+          && d.type == 'leave'
+          && validLeave(d);
+      }
+
+      // 請假：課必須是這位學生的、而且還沒上
+      function validLeave(d) {
+        let lesson = get(/databases/$(database)/documents/lessons/$(d.lessonId)).data;
+        return d.lessonId is string
+          && lesson.studentId == d.studentId
+          && lesson.status == 'scheduled';
+      }
+
+      // 家長、學生更新申請：只能改 status，且只能在待審期間
+      function validFamilyUpdate() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return after.diff(before).affectedKeys().hasOnly(['status'])
+          && before.status in ['pending_parent', 'pending_teacher']
+          && (
+            // 家長：同意或不同意學生的申請，或撤回自家孩子的申請
+            (isParent() && before.parentUid == request.auth.uid
+              && ((before.status == 'pending_parent' && after.status in ['pending_teacher', 'rejected'])
+                  || after.status == 'cancelled'))
+            // 學生：只能撤回自己送出的申請
+            || (isStudent() && before.studentUid == request.auth.uid
+                && before.createdBy == request.auth.uid
+                && after.status == 'cancelled')
+          );
+      }
+    }
+
+    // ---------- essays（作文精改紀錄）：家人可讀，只有老師能寫 ----------
+    match /essays/{id} {
+      allow read: if isTeacher() || isFamilyOf(resource.data);
+      allow write: if isTeacher();
+    }
+
+    // ---------- notices（重要通知）：只有老師能建立 ----------
+    match /notices/{id} {
+      // 學生只看得到 audience == 'all' 的通知；audience == 'parent' 只給家長
+      function canSeeNotice(data) {
+        return (isParent() && data.parentUid == request.auth.uid)
+            || (isStudent() && data.studentUid == request.auth.uid && data.audience == 'all');
+      }
+
+      allow read: if isTeacher() || canSeeNotice(resource.data);
+      allow create, delete: if isTeacher();
+      // 家長、學生只能按「知道了」：只改 readBy，而且只加上自己的 uid
+      allow update: if isTeacher()
+        || (canSeeNotice(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+            && request.resource.data.readBy.diff(resource.data.readBy).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.readBy[request.auth.uid] == true);
+    }
+
+    // ---------- payments（帳務）：學生不可讀 ----------
+    match /payments/{id} {
+      allow read: if isTeacher() || (isParent() && resource.data.parentUid == request.auth.uid);
+      allow write: if isTeacher();
+    }
+
+    // ---------- 只有老師能讀寫 ----------
+    match /records/{id} {
+      allow read, write: if isTeacher();
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>帳號｜伴學筆記</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/pages/admin/accounts.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1>帳號</h1>
+    </div>
+
+    <section class="card stack">
+      <h2 class="card-title">🔑 建立家長 / 學生帳號</h2>
+      <p class="muted small">建好後到「學生」頁編輯學生，就能在選單裡選這個帳號綁定。</p>
+      <form id="account-form" class="stack" novalidate>
+        <label>姓名（顯示在網站上，例如「王媽媽」「小明」）
+          <input type="text" id="a-name" maxlength="30" required>
+        </label>
+        <fieldset class="subjects">
+          <legend>身分</legend>
+          <label class="check"><input type="radio" name="a-role" value="parent" checked> 家長</label>
+          <label class="check"><input type="radio" name="a-role" value="student"> 學生</label>
+        </fieldset>
+        <label>Email（登入帳號）
+          <input type="email" id="a-email" maxlength="100" autocomplete="off" required>
+        </label>
+        <label>初始密碼（至少 6 個字元）
+          <input type="text" id="a-password" maxlength="64" autocomplete="off" required>
+        </label>
+        <button type="button" id="a-generate" class="btn small">🎲 產生一組密碼</button>
+        <p id="account-error" class="notice error" hidden></p>
+        <button type="submit" id="account-save" class="btn primary">建立帳號</button>
+      </form>
+      <div id="created" class="notice success stack" hidden></div>
+    </section>
+
+    <p id="status" class="muted">載入中…</p>
+    <div id="lists" class="stack" hidden>
+      <section class="card stack">
+        <h2 class="card-title">👪 家長</h2>
+        <ul id="list-parent" class="record-list"></ul>
+      </section>
+      <section class="card stack">
+        <h2 class="card-title">🎒 學生</h2>
+        <ul id="list-student" class="record-list"></ul>
+      </section>
+      <details class="card" id="disabled-box" hidden>
+        <summary>已停用的帳號</summary>
+        <ul id="list-disabled" class="record-list"></ul>
+      </details>
+    </div>
+  </main>
+
+  <!-- 修改顯示名稱 -->
+  <dialog id="rename-dialog" class="small-dialog">
+    <form id="rename-form" class="stack" novalidate>
+      <h2>修改名稱</h2>
+      <label>姓名
+        <input type="text" id="r-name" maxlength="30" required>
+      </label>
+      <p id="rename-error" class="notice error" hidden></p>
+      <div class="actions">
+        <button type="button" id="rename-cancel" class="btn">取消</button>
+        <button type="submit" class="btn primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

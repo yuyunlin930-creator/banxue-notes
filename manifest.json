@@ -1,0 +1,16 @@
+{
+  "name": "伴學筆記",
+  "short_name": "伴學筆記",
+  "description": "家教的課表、課後報告、請假與通知，家長、學生、老師都能用。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3fa",
+  "theme_color": "#2e3278",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

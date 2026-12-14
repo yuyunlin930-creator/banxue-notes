@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登入｜伴學筆記</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/pages/index.js"></script>
+</head>
+<body class="login-page">
+  <main>
+    <img src="icons/icon-192.png" class="login-logo" alt="" width="88" height="88">
+    <h1>伴學筆記</h1>
+    <p class="subtitle muted">陪伴每一堂課的家教聯絡簿</p>
+
+    <p id="config-warning" class="notice error" hidden>
+      尚未設定 Firebase：請在 js/firebase.js 貼上專案設定。
+    </p>
+
+    <form id="login-form" class="card stack" novalidate>
+      <label>Email
+        <input type="email" id="email" autocomplete="username" required>
+      </label>
+      <label>密碼
+        <input type="password" id="password" autocomplete="current-password" required>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="show-password"> 顯示密碼
+      </label>
+      <button type="submit" id="login-btn" class="btn primary">登入</button>
+      <button type="button" id="reset-btn" class="btn link">忘記密碼？</button>
+    </form>
+
+    <p id="form-message" class="notice" role="alert" hidden></p>
+    <p class="muted small">帳號由老師建立，需要帳號請直接聯絡老師。</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>排課｜伴學筆記</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/pages/admin/lessons.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1>排課</h1>
+      <button type="button" id="add-btn" class="btn primary">＋ 排課</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="month-nav">
+        <button type="button" id="prev-month" class="btn small" aria-label="上個月">‹</button>
+        <strong id="month-label"></strong>
+        <button type="button" id="next-month" class="btn small" aria-label="下個月">›</button>
+        <button type="button" id="this-month" class="btn small">本月</button>
+      </div>
+      <label class="inline">學生
+        <select id="filter-student"></select>
+      </label>
+    </div>
+
+    <p id="summary" class="muted small"></p>
+    <p id="status" class="muted">載入中…</p>
+    <div id="list" class="day-list"></div>
+  </main>
+
+  <!-- 排課 / 編輯課程 -->
+  <dialog id="lesson-dialog">
+    <form id="lesson-form" class="stack" novalidate>
+      <h2 id="lesson-dialog-title">排課</h2>
+      <label>學生
+        <select id="l-student" required></select>
+      </label>
+      <div class="row">
+        <label>科目
+          <select id="l-subject" required></select>
+        </label>
+        <label>這堂學費（元）
+          <input type="number" id="l-fee" min="0" step="1" inputmode="numeric" required>
+        </label>
+      </div>
+      <p class="muted small">學費會自動帶入該科目目前的價格，並記在這堂課上；之後調整學生的學費，不會改到已排的課。特殊情況可直接改這裡。</p>
+      <label>日期
+        <input type="date" id="l-date" required>
+      </label>
+      <div class="row">
+        <label>開始
+          <input type="time" id="l-start" step="300" required>
+        </label>
+        <label>結束
+          <input type="time" id="l-end" step="300" required>
+        </label>
+      </div>
+      <label>課程類型
+        <select id="l-kind">
+          <option value="regular">一般</option>
+          <option value="makeup">補課</option>
+          <option value="extra">加課</option>
+        </select>
+      </label>
+      <label id="repeat-field">每週重複
+        <select id="l-repeat">
+          <option value="1">不重複（只排這一堂）</option>
+          <option value="4">每週同一時間，共 4 週</option>
+          <option value="8">每週同一時間，共 8 週</option>
+          <option value="12">每週同一時間，共 12 週</option>
+          <option value="16">每週同一時間，共 16 週</option>
+        </select>
+      </label>
+      <label class="check" id="notify-field" hidden>
+        <input type="checkbox" id="l-notify" checked> 改了日期或時間時，自動發「課程異動」通知給家長與學生
+      </label>
+      <p id="lesson-form-error" class="notice error" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>取消</button>
+        <button type="submit" id="lesson-save" class="btn primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 家長回饋（老師可用 emoji 回應） -->
+  <dialog id="feedback-dialog" class="small-dialog">
+    <div class="stack">
+      <h2>💬 家長回饋</h2>
+      <p id="fb-sub" class="muted small"></p>
+      <blockquote id="fb-text" class="quote"></blockquote>
+      <div>
+        <p class="small"><strong>用 emoji 回應家長</strong>（再按一次可以取消）</p>
+        <div id="fb-emojis" class="emoji-row"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" data-close>關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 課後報告 -->
+  <dialog id="report-dialog">
+    <form id="report-form" class="stack" novalidate>
+      <h2 id="report-title">課後報告</h2>
+      <p id="report-sub" class="muted small"></p>
+      <label>狀態
+        <select id="r-status">
+          <option value="scheduled">已排定（還沒上）</option>
+          <option value="done">已上課</option>
+          <option value="leave">請假</option>
+          <option value="cancelled">老師停課（不計費，自動通知家長與學生）</option>
+        </select>
+      </label>
+      <label><span id="r-report-label">上課內容與進度（家長、學生看得到）</span>
+        <textarea id="r-report" rows="5" maxlength="2000" placeholder="例：講解二元一次方程式的代入消去法，小明已能獨立完成課本例題。&#10;下堂課：進入加減消去法，請帶課本和計算紙。"></textarea>
+      </label>
+      <label id="r-homework-field">作業
+        <textarea id="r-homework" rows="3" maxlength="1000" placeholder="例：講義 p.12–13，下次上課前完成。"></textarea>
+      </label>
+      <div id="parent-box" class="notice" hidden></div>
+      <p class="muted small">修改報告或作業後，「家長已讀」會重設，家長會再看到「未讀」提示。私人觀察請寫在學生頁的「學習紀錄」。</p>
+      <p id="report-form-error" class="notice error" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>取消</button>
+        <button type="submit" id="report-save" class="btn primary">儲存報告</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

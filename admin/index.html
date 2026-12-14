@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>後台｜伴學筆記</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/pages/admin/index.js"></script>
+</head>
+<body data-guard>
+  <main class="container stack">
+    <h1 id="greeting">後台</h1>
+    <p id="status" class="muted">載入中…</p>
+
+    <section class="card notice-card stack">
+      <h2 class="card-title">📢 重要通知</h2>
+      <div id="todo-list"></div>
+    </section>
+
+    <section class="card stack">
+      <h2 class="card-title">📅 今天的課</h2>
+      <div id="today-list"></div>
+    </section>
+
+    <section class="card stack">
+      <h2 class="card-title">✉️ 發布通知</h2>
+      <p class="muted small">例如進度調整、作業變動。調課、停課、請假審核結果會由系統自動通知，不用另外發。</p>
+      <form id="notice-form" class="stack" novalidate>
+        <fieldset class="subjects">
+          <legend>發給哪些學生</legend>
+          <label class="check"><input type="checkbox" id="n-all"> 全選</label>
+          <div id="n-students" class="check-grid"></div>
+        </fieldset>
+        <fieldset class="subjects">
+          <legend>誰看得到</legend>
+          <label class="check"><input type="radio" name="n-audience" value="all" checked> 家長與學生</label>
+          <label class="check"><input type="radio" name="n-audience" value="parent"> 只給家長（例如學費、孩子的狀況）</label>
+        </fieldset>
+        <label>標題
+          <input type="text" id="n-title" maxlength="50" placeholder="例：下週進度調整">
+        </label>
+        <label>內容（可空白）
+          <textarea id="n-body" rows="3" maxlength="500" placeholder="例：段考提前，下週改複習第 3–4 章，講義 p.20–25 先預習。"></textarea>
+        </label>
+        <label class="check"><input type="checkbox" id="n-pinned"> 📌 置頂（例如春節停課：家長看過後仍留在首頁最上方，直到您取消置頂）</label>
+        <p id="notice-error" class="notice error" hidden></p>
+        <button type="submit" id="notice-save" class="btn primary">發布通知</button>
+      </form>
+    </section>
+
+    <section class="card stack">
+      <h2 class="card-title">📮 最近發出的通知</h2>
+      <ul id="sent-list" class="record-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

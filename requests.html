@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>請假｜伴學筆記</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2e3278">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/pages/requests.js"></script>
+</head>
+<body data-guard>
+  <main class="container">
+    <div class="page-head">
+      <h1>請假</h1>
+      <div id="child-switch" hidden></div>
+    </div>
+    <p id="status" class="muted">載入中…</p>
+
+    <div id="content" class="stack" hidden>
+      <section class="card stack">
+        <h2 class="card-title">🙋 申請請假</h2>
+        <p id="leave-hint" class="muted small"></p>
+        <form id="leave-form" class="stack" novalidate>
+          <label>要請假的課
+            <select id="leave-lesson"></select>
+          </label>
+          <label>請假原因
+            <textarea id="leave-reason" rows="2" maxlength="500" placeholder="例：學校校外教學，當天晚上才回來。"></textarea>
+          </label>
+          <p id="leave-error" class="notice error" hidden></p>
+          <button type="submit" id="leave-save" class="btn primary">送出請假申請</button>
+        </form>
+      </section>
+
+      <section class="stack">
+        <h2>申請紀錄</h2>
+        <div id="request-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
